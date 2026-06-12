@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pickle
 import shap
@@ -67,11 +66,18 @@ if st.button("Predict Attrition Risk"):
     st.metric(label="Attrition Probability", value=f"{attrition_probability * 100:.2f}%")
 
     explainer = shap.TreeExplainer(model)
-    shap_values = explainer.shap_values(input_df)[1]
+    shap_output = explainer.shap_values(input_df)
+
+    if isinstance(shap_output, list):
+        shap_vals_array = shap_output[1]
+        base_val = explainer.expected_value[1]
+    else:
+        shap_vals_array = shap_output
+        base_val = explainer.expected_value
 
     shap_exp = shap.Explanation(
-        values=shap_values[0],
-        base_values=explainer.expected_value[1],
+        values=shap_vals_array[0],
+        base_values=base_val,
         data=input_df.iloc[0],
         feature_names=feature_names
     )
@@ -82,7 +88,7 @@ if st.button("Predict Attrition Risk"):
     st.pyplot(fig)
 
     st.write("### Top factors driving this prediction:")
-    shap_vals = shap_values[0]
+    shap_vals = shap_vals_array[0]
     feature_names_arr = np.array(feature_names)
     top_indices = np.argsort(np.abs(shap_vals))[::-1][:3]
 
