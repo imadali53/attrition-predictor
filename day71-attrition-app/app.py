@@ -83,9 +83,10 @@ if st.button("Predict Attrition Risk"):
     )
 
     st.subheader("Why this prediction?")
-    fig = plt.figure()
-    shap.plots.waterfall(shap_exp, show=False)
-    st.pyplot(fig)
+    fig, ax = plt.subplots()
+    shap.waterfall_plot(shap_exp, show=False)
+    st.pyplot(plt.gcf())
+    plt.clf()
 
     st.write("### Top factors driving this prediction:")
     shap_vals = shap_vals_array[0]
