@@ -71,6 +71,9 @@ if st.button("Predict Attrition Risk"):
     if isinstance(shap_output, list):
         shap_vals_array = shap_output[1]
         base_val = explainer.expected_value[1]
+    elif hasattr(shap_output, 'shape') and len(shap_output.shape) == 3:
+        shap_vals_array = shap_output[:, :, 1]
+        base_val = explainer.expected_value[1]
     else:
         shap_vals_array = shap_output
         base_val = explainer.expected_value
@@ -78,7 +81,7 @@ if st.button("Predict Attrition Risk"):
     shap_exp = shap.Explanation(
         values=shap_vals_array[0],
         base_values=base_val,
-        data=input_df.iloc[0],
+        data=input_df.iloc[0].values,
         feature_names=feature_names
     )
 
